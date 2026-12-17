@@ -1,8 +1,12 @@
 packages:
   - .
 
+# drizzle-kit still ships deprecated @esbuild-kit packages that pin esbuild <=0.24.2 (GHSA-67mh-4wv8-2f99).
+# Remove once drizzle-kit drops @esbuild-kit.
+# Remove once vinext/@vercel/og ships satori that no longer pins fflate 0.7.3 (GHSA infinite loop <0.7.5).
 overrides:
   esbuild: ^0.25.0
+  fflate: ">=0.7.5 <0.8"
 
 allowBuilds:
   esbuild: true
