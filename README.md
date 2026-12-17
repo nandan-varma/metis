@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Metis — Calorie & Nutrition Tracker
+
+Track calories, macros, water, and workouts in seconds. Scan any barcode for instant nutrition facts from Open Food Facts, set personalized goals, and save favorites for one-tap logging.
+
+## Stack
+
+- **Framework**: [vinext](https://github.com/cloudflare/vinext) on [Vite](https://vite.dev) (Next.js-compatible App Router on Cloudflare Workers)
+- **Database**: Cloudflare D1 via Drizzle ORM (`drizzle-orm/d1`)
+- **Auth**: [Better Auth](https://better-auth.com) with the Drizzle adapter (email/password)
+- **UI**: React 19, Tailwind CSS 4, Radix UI, Recharts
+- **Hosting**: Cloudflare Worker `metis` at https://metis.nandan.fyi
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .dev.vars.example .dev.vars   # then set BETTER_AUTH_SECRET
+pnpm exec cf d1 migrations apply 88a3a3ef-35a2-45d0-b201-1dc45e6d0ad2 --local
+pnpm dev:vinext                  # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database migrations
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Schema lives in `lib/db/schema.ts`. SQL migrations live in `migrations/` and are generated with Drizzle Kit:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm exec drizzle-kit generate --name <migration-name>
+```
 
-## Learn More
+Apply migrations with the Cloudflare CLI (the Worker config declares the D1 binding as `DB`):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Local development (state in .cloudflare/state)
+pnpm exec cf d1 migrations apply 88a3a3ef-35a2-45d0-b201-1dc45e6d0ad2 --local
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Remote database
+pnpm exec cf d1 migrations apply 88a3a3ef-35a2-45d0-b201-1dc45e6d0ad2
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+```bash
+pnpm dev:vinext    # Local Worker dev server (port 3001)
+pnpm build:vinext  # Build the Worker
+pnpm start:vinext  # Preview the built Worker locally
+pnpm typecheck     # Generate Worker/route types and run tsc
+pnpm lint          # ESLint
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Worker secret required: `BETTER_AUTH_SECRET` (declared in `cloudflare.config.ts` with `bindings.secret()`).
+`BETTER_AUTH_URL` is configured from the Worker mode: `https://metis.nandan.fyi` in production and
+`http://localhost:3000` in development. Apply any new D1 migrations before deploying.
+
+```bash
+pnpm exec cf auth login
+pnpm exec cf deploy
+```

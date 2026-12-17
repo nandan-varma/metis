@@ -1,0 +1,2 @@
+# Cloudflare Worker secret for local development (copy to .dev.vars)
+BETTER_AUTH_SECRET="your_secret_here"

@@ -5,7 +5,7 @@ overrides:
   esbuild: ^0.25.0
 
 allowBuilds:
-  better-sqlite3: true
   esbuild: true
   sharp: false
   unrs-resolver: false
+  workerd: true

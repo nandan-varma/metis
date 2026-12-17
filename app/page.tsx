@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import {
   Camera,
   Target,
@@ -257,12 +256,12 @@ export default function Home() {
               <div className="rounded-xl bg-muted/50 p-4 sm:p-6">
                 <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
                   {product.image_url && (
-                    <Image
+                    <img
                       src={product.image_url}
                       alt={product.product_name || 'Product image'}
                       width={96}
                       height={96}
-                      unoptimized
+                      loading="lazy"
                       className="w-24 h-24 object-contain rounded-lg bg-white p-2 mx-auto sm:mx-0"
                     />
                   )}

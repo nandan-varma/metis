@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
@@ -16,7 +17,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Check for session cookie (Better Auth stores session in cookies)
-  const sessionToken = request.cookies.get("better-auth.session_token");
+  const sessionToken = getSessionCookie(request);
 
   // Redirect to signin if no session token
   if (!sessionToken) {
