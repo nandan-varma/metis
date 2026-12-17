@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import { foodEntries, goals, waterIntake, activities } from "@/lib/db/schema";
 import { eq, and, gte, lte, desc, sum } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = getAuth();
+    const db = getDb();
     const session = await auth.api.getSession({
       headers: request.headers,
     });

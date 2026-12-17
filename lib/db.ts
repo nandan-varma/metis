@@ -1,10 +1,10 @@
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import Database from "better-sqlite3";
+import { env } from "cloudflare:workers";
+import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./db/schema";
 
-const sqlite = new Database(process.env.DB_FILE_NAME || "database.sqlite");
-
-export const db = drizzle(sqlite, { schema });
+export function getDb() {
+  return drizzle(env.DB, { schema });
+}
 
 // Re-export types from schema
 export type {

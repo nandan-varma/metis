@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import { activities } from "@/lib/db/schema";
 import { randomUUID } from "crypto";
 import { eq, and, gte, lte, desc } from "drizzle-orm";
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = getAuth();
+    const db = getDb();
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -15,7 +17,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = (await request.json()) as {
+      activityType?: string;
+      durationMinutes?: number;
+      caloriesBurned?: number;
+      notes?: string;
+    };
     const { activityType, durationMinutes, caloriesBurned, notes } = body;
 
     if (!activityType || !durationMinutes || caloriesBurned === undefined) {
@@ -50,6 +57,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = getAuth();
+    const db = getDb();
     const session = await auth.api.getSession({
       headers: request.headers,
     });

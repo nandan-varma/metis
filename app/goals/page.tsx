@@ -41,7 +41,17 @@ export default function GoalsPage() {
     try {
       setLoading(true);
       const response = await fetch("/api/goals");
-      const data = await response.json();
+      const data = (await response.json()) as {
+        goal?: {
+          dailyCalories?: number | null;
+          proteinGrams?: number | null;
+          carbsGrams?: number | null;
+          fatGrams?: number | null;
+          weightGoalKg?: number | null;
+          currentWeightKg?: number | null;
+          activityLevel?: string | null;
+        } | null;
+      };
       
       if (data.goal) {
         setDailyCalories(data.goal.dailyCalories?.toString() || "");

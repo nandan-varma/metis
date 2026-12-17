@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getAuth } from "@/lib/auth";
+import { getDb } from "@/lib/db";
 import { goals } from "@/lib/db/schema";
 import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = getAuth();
+    const db = getDb();
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -33,6 +35,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = getAuth();
+    const db = getDb();
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -41,7 +45,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = (await request.json()) as {
+      dailyCalories?: number;
+      proteinGrams?: number;
+      carbsGrams?: number;
+      fatGrams?: number;
+      weightGoalKg?: number;
+      currentWeightKg?: number;
+      activityLevel?: "sedentary" | "light" | "moderate" | "active" | "very_active";
+    };
     const {
       dailyCalories,
       proteinGrams,

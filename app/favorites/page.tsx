@@ -47,7 +47,7 @@ export default function FavoritesPage() {
   const fetchFavorites = async () => {
     try {
       const response = await fetch("/api/favorites");
-      const data = await response.json();
+      const data = (await response.json()) as { favorites?: Favorite[] };
       setFavorites(data.favorites || []);
     } catch (error) {
       console.error("Error fetching favorites:", error);
